@@ -65,12 +65,10 @@
 
 **阶段雷达的差异**：把「阶段感知」与「抢发预警（撞题画像驱动）」组合，并以**对话**而非关键词表作为输入入口。
 
-![能力对比矩阵（✗ / 部分 / ✓）](./capability_matrix.svg)
 
 > 图注：本图为机制对比，依据各项目官方 README 与文档；未做端到端跑分，理由见上方证据等级说明。
-> 脚本 [plot_capability.py](./plot_capability.py)。
 
-> **本节的证据等级**：9.1–9.6 为**可复现实测**（脚本随附于 `research/` 与仓库根）；
+> **本节的证据等级**：9.1–9.6 为**可复现实测**（实验脚本与原始数据在研发归档，不在本发布包内）；
 > 前文的同类工具对比为**机制对比**，未做端到端跑分（理由见前文）。
 
 ---
@@ -78,12 +76,13 @@
 
 ## 2. 快速开始
 
-### 想跑每日推送：下载 SKILL.md
+### 想跑每日推送
 
-这个仓库里最核心的是 [SKILL.md](./SKILL.md)——**一份写给 AI 看的说明书**。把它交给你的 AI，
-它就知道该怎么问你的课题、怎么生成检索词、怎么判断该不该推给你。
+核心是 [SKILL.md](./SKILL.md)（**主入口**，内含四阶段速查、核心铁律与参考索引）和
+`references/`（按需读取的详细规则）。把这个仓库交给你的 AI，说「按这个规格帮我搭起来」。
 
-**用法就一步：下载 [SKILL.md](./SKILL.md)，交给你的 AI，说「按这个规格帮我搭起来」。**
+也可以用单文件分发版：先运行 `python tools/build_single_file.py`，得到 `dist/SKILL.full.md`
+（主入口 + 全部参考文档），再把这个单文件交给 AI。
 ---
 
 ## 3. 它怎么工作
@@ -320,22 +319,17 @@ JACS `0002-7863` · ACS Catalysis `2155-5435` · ACS Nano `1936-0851` · Account
 
 | 路径 | 内容 |
 |:---|:---|
-| [SKILL.md](./SKILL.md) | **核心规格**：六条铁律、阶段模型、课题档案、关卡、执行流程、刊源目录、诚实边界、投递规格 |
-| [调研报告.md](./调研报告.md) | 竞品调研与空白定位 |
-| [最小验证方案.md](./最小验证方案.md) | 最小可验证路径 |
+| [SKILL.md](./SKILL.md) | **主入口**：四阶段速查、核心铁律、日常运行红线、随包脚本、参考文档索引 |
+| [references/](./references/) | 按需参考：阶段与流程、数据源、投递、实现契约、进度与耗时 |
+| [sources_catalog.json](./sources_catalog.json) | **刊源机读目录**：57 本期刊 + 8 个平台（ISSN / 接入路由 / 核验状态 / 核验日期） |
+| [tools/daily_run.py](./tools/daily_run.py) | 每日取数入口（`--deliver` 才落盘/投递） |
+| [tools/push_ready.py](./tools/push_ready.py) | 投递 outbox 中 `status="ready"` 的批次 |
+| [tools/overview.py](./tools/overview.py) | 课题总览表 |
+| [stage_radar/](./stage_radar/) | 随包 Python 包（取数 / 审核 / 投递 / 文献源） |
+| [tools/draw_stage_flow.py](./tools/draw_stage_flow.py) | 重画阶段判断流程图 |
+| [docs/](./docs/) | 阶段判断流程图：[PNG](./docs/stage-flow.png) + [SVG](./docs/stage-flow.svg) |
 | [LICENSE](./LICENSE) | MIT |
-| [benchmark.py](./benchmark.py) | 检索基准：四组检索方式对照、真 pooling、统计检验、成本计量 |
-| [benchmark_results.json](./benchmark_results.json) | 上述基准的**原始结果**（可复现凭据） |
-| [plot_benchmark.py](./plot_benchmark.py) | 基准作图 → `benchmark_summary.svg` |
-| [plot_capability.py](./plot_capability.py) | 能力对比矩阵作图 → `capability_matrix.svg`（用于 §1「优势」） |
-| [sources_catalog.json](./sources_catalog.json) | **刊源机读目录**：55 本期刊 + 4 本协议（ISSN / 接入路由 / 核验状态 / 核验日期） |
-| [data/benchmark_journal_corpus.json](./data/benchmark_journal_corpus.json) | 51 本刊的语料快照（6.1 MB），§9.3 / §9.5 的输入 |
-| [research/](./research/) | **§9 的实验代码、数据与图**，含运行说明、复现步骤与已修正的测量错误清单 |
-| [docs/](./docs/) | 阶段判断流程图（「你处在哪个阶段？问两句话就知道」）：[显示用 PNG](./docs/stage-flow.png) + [可编辑 SVG 源](./docs/stage-flow.svg) |
-| [tools/draw_stage_flow.py](./tools/draw_stage_flow.py) | 重画阶段流程图（改顶部坐标区即可，SVG 与 PNG 同时更新） |
-
-
----
+| [requirements.txt](./requirements.txt) | Python 依赖（`requests`） |
 
 ## 7. 📱 App 版本 Mobile App
 
@@ -403,7 +397,6 @@ JACS `0002-7863` · ACS Catalysis `2155-5435` · ACS Nano `1936-0851` · Account
 
 ### 9.1 检索方式的对照选择：全文 / 仅标题 / 锚点硬门 / 标题或摘要＋锚点加权
 
-![四种检索方式的检索质量（Europe PMC，N=32，均值 ± SEM）](./benchmark_summary.svg)
 
 **结论：采用 D（标题或摘要检索 + 锚点加权排序）。** 与 A（全文检索）相比，
 精确率与召回率的差异均不显著（P@10 **+0.012**，95% CI [−0.034, +0.056]；R@10 **−0.038**，CI [−0.148, +0.072]），
@@ -436,11 +429,9 @@ JACS `0002-7863` · ACS Catalysis `2155-5435` · ACS Nano `1936-0851` · Account
 - 32 组、8 个课题，仅足以支撑「差异不显著 / 显著更优」级别的判断，**不足以宣称全面优于任何一种方式**；
   相关性由预定义概念集**规则标注**，非人工评分。**耗时未纳入对比**——实测波动 2.4–14 s，主要由网络负载决定。
 
-脚本 [benchmark.py](./benchmark.py) 与 [plot_benchmark.py](./plot_benchmark.py)。
 
 ### 9.2 关键词监控的推送构成：命中文献的相关性比例
 
-![关键词监控的推送构成（单来源、命中即推送）](./research/fig_competitor_overview.svg)
 
 **结论：该形态的推送中约六成与课题无关，近六分之一的查询一无所获。**
 它不区分课题画像，也不作排序与审核，**筛除成本全部由用户承担**。
@@ -455,11 +446,9 @@ JACS `0002-7863` · ACS Catalysis `2155-5435` · ACS Nano `1936-0851` · Account
 
 > 图注：对同一批 32 组查询，按「单来源关键词检索、命中即推送」形态取前 20 条逐条判定相关性。
 > 对应 Google Scholar Alerts / Litmaps Monitor / Semantic Scholar Alerts 一类工具形态。
-> 脚本 `research/exp_keyword_noise.py`，数据 `research/data/keyword_noise_summary.json`。
 
 ### 9.3 来源覆盖：三类取数方式的集合重叠与遗漏
 
-![来源覆盖：三种取数方式的可见集合与独有贡献](./research/fig_coverage.svg)
 
 **结论：三路的可见集合几乎不重叠，因此同时保留预印本、期刊与聚合库三路。**
 单一来源不是「覆盖少一点」，而是**结构性地看不到另一批文献**。
@@ -475,7 +464,6 @@ JACS `0002-7863` · ACS Catalysis `2155-5435` · ACS Nano `1936-0851` · Account
 > 图注：同一窗口、同一批 8 个课题，按**归一化标题**去重后取并集。三种方式是各来源**唯一可行**的取数方式——
 > 预印本平台与期刊不提供主题检索，只能整窗扫描；聚合库只能按关键词查询。因此本表比较的是**来源策略**，不是排序算法。
 > 工具形态对应：只查预印本 ≈ zotero-arxiv-daily / Preprint Bot；只查聚合库 ≈ 关键词直查的通用 agent；只查期刊 ≈ 期刊目次订阅。
-> 脚本 `research/exp_coverage_three_fixed.py`，数据 `research/data/coverage_three_summary.json`。
 
 **对「期刊 ∩ 聚合库 = 0」的核查**：该结果不合常理，遂逐条回查。按 DOI 去重时曾出现全零，系**键选择错误**——
 同一研究在预印本与期刊各有 DOI（`10.1101/…` 与 `10.1038/…`），按 DOI 无法合并。改用归一化标题后该结果仍成立：
@@ -486,7 +474,6 @@ JACS `0002-7863` · ACS Catalysis `2155-5435` · ACS Nano `1936-0851` · Account
 
 ### 9.4 时效性：预印本与见刊的时间差
 
-![预印本与见刊的时间差分布](./research/fig_timeliness.svg)
 
 **结论：只查期刊比预印本晚约 85 天；只查预印本则遗漏约 97% 的正式发表工作（见 §9.5）。**
 时效与覆盖相互制约，单一通道均不可取。
@@ -506,7 +493,6 @@ JACS `0002-7863` · ACS Catalysis `2155-5435` · ACS Nano `1936-0851` · Account
 
 ### 9.5 预印本配备率：正式发表文献中可匹配预印本的比例
 
-![期刊论文的预印本配备率（按期刊家族）](./research/fig_preprint_coverage.svg)
 
 **结论：正式发表的论文中仅约 2–3% 能匹配到预印本（化学刊不足 1%），因此期刊这一路不可省略。**
 只盯预印本会漏掉绝大多数正式发表的工作；期刊不是「较慢的备份」，而是唯一覆盖这部分工作的通道。
@@ -525,7 +511,6 @@ JACS `0002-7863` · ACS Catalysis `2155-5435` · ACS Nano `1936-0851` · Account
 > **未采用 DOI，亦未采用作者信息**。2.3% 为**下界**；按 16% 的标题改动率粗修，真实值约 **2.5–2.8%**。
 > 预印本索引仅覆盖 bioRxiv 与 medRxiv，**未含 ChemRxiv / SSRN / arXiv，故化学与社科的比例被低估**；
 > 语料含新闻与勘误等非研究条目，无法完全剔除。**不宜将 2.3% 视为精确值，可靠结论是该比例极低。**
-> 脚本 `research/exp_preprint_coverage.py`、`research/exp_title_change.py`；数据 `research/data/preprint_coverage_summary.json`。
 
 **匹配方法的三项取舍**（本节的误差来源）：
 
@@ -541,11 +526,9 @@ JACS `0002-7863` · ACS Catalysis `2155-5435` · ACS Nano `1936-0851` · Account
 
 **交叉验证**：另用一套**完全独立**的方法核实——直接以期刊论文标题查询 Europe PMC 是否存在预印本版本
 （DOI 前缀 `10.1101` / `10.64898`）。抽样 20 篇得 **0%**，生物/综合家族抽样 18 篇得 **6%**，与索引法同一量级。
-该测算过程中修正的三处误差见 `research/README.md` 的「已修正的测量错误」清单。
 
 ### 9.6 审核量级：单轮需人工判读的候选数量
 
-![候选审核：两个真实课题的原始输出与审核后保留](./research/fig_llm_layer.svg)
 
 **结论：审核层把单轮需阅读量降低 56%–93%，且保留标准随阶段变化。**
 「已开题未结题」要求能说明竞争关系，故极严；「选题中」以铺开方向为目标，故明显放宽。
@@ -560,7 +543,6 @@ JACS `0002-7863` · ACS Catalysis `2155-5435` · ACS Nano `1936-0851` · Account
 > 图注：检索后设一道审核，**仅当能够说明该文献与本课题画像的具体关系时方进入推送**。
 > 本实验由本项目的 agent 执行，**为单标注者、非双盲的案例研究，样本为 2 个课题、62 条候选**，
 > 故该比例**不能作为对外精度指标**，仅用于说明机制与量级。
-> 脚本 `research/exp_llm_layer2.py`、`research/exp_review_judge.py`；数据 `research/data/review_result*.json`。
 
 **双向误差**（规则判定与审核判断各有独立失误，两个方向均须记录）：
 
