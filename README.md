@@ -83,6 +83,16 @@
 
 也可以用单文件分发版：先运行 `python tools/build_single_file.py`，得到 `dist/SKILL.full.md`
 （主入口 + 全部参考文档），再把这个单文件交给 AI。
+
+### 运行随包脚本
+
+```bash
+pip install -r requirements.txt
+python tools/daily_run.py --deliver   # 取数并落盘（未审核批次不会推送）
+python tools/overview.py              # 课题总览
+python tools/push_ready.py            # 投递已审核（ready）的批次
+```
+
 ---
 
 ## 3. 它怎么工作
